@@ -3,14 +3,16 @@ title: "Authentication"
 description: "Tokens, abilities, plan requirements, and rate limits."
 ---
 
-The REST API and the MCP server share one credential: a personal API token. There are two ways to create one:
+The REST API and the key-in-URL MCP server share one credential: a personal API token. There are two ways to create one:
 
 - **Settings** then **Agents**: one click per client. Mints a full-access agent key and shows the setup for Claude Code, Claude Desktop, Cursor, or any other MCP client. Use this to connect an agent.
 - **Settings** then **API**: name the token and pick its abilities. Use this for scripts and scoped integrations.
 
+Claude can also connect to the MCP server over OAuth, at `https://snapto.link/api/mcp`, so there is no token to paste. An OAuth connection has every ability in the table below. See [Connect from Claude with OAuth](/mcp/overview#connect-from-claude-with-oauth).
+
 ## Tokens
 
-Tokens are shown once, at creation. Store the value somewhere safe. You can revoke a token at any time from the same screen, which immediately cuts off both API and MCP access for it.
+Tokens are shown once, at creation. Store the value somewhere safe. You can revoke a token at any time from the same screen, which immediately cuts off both API and MCP access for it. To cut off an OAuth connection, revoke it under **Settings** then **Connected apps**.
 
 The REST API takes the token in a header:
 
@@ -48,13 +50,13 @@ A request that needs an ability the token lacks returns `403`.
 
 API and MCP access requires an active Pro or Business subscription. If you still pay for a plan that Snapto no longer sells, you keep API and MCP access, with the limits of that plan. Every paid plan starts with a 7 day free trial, and the trial includes full access.
 
-Without an active subscription, REST requests return `403` and MCP requests return a JSON-RPC error.
+Without an active subscription, REST requests return `403`, and MCP requests return HTTP `402` with a JSON-RPC error.
 
 ## Rate limits
 
 The REST API allows **60 requests per minute** per user. Over the limit, you get `429`.
 
-The MCP endpoint allows **60 requests per minute** per IP address.
+The key-in-URL MCP endpoint allows **60 requests per minute** per IP address. The OAuth endpoint allows **60 requests per minute** per user.
 
 ## Errors
 
@@ -70,4 +72,4 @@ The REST API uses standard status codes.
 
 Ownership failures return `401` rather than `404`. A profile that is not yours is treated as an authorisation failure, not a missing resource.
 
-Over MCP, the same conditions come back as tool errors with a readable message rather than HTTP status codes.
+Over MCP, a missing or invalid token returns HTTP `401`, no active subscription returns HTTP `402` with a JSON-RPC error (code `-32001`), and too many requests return HTTP `429`. Every other problem, such as a missing ability, a resource that does not exist or failed validation, comes back as a tool error with a readable message.
