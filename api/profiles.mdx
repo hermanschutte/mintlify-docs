@@ -51,7 +51,7 @@ Requires `profiles:write`.
 | `title` | No | Public heading. Max 255. |
 | `bio` | No | Public bio. Max 255. |
 | `description` | No | Internal description. |
-| `template_id` | No | A template UUID. Premium templates require a paid plan. |
+| `template_id` | No | A template UUID. Premium templates require a Pro or Business plan. |
 
 Creating a profile counts against your plan's profile limit.
 
@@ -70,4 +70,4 @@ curl -X PUT https://snapto.link/api/v1/profiles/PROFILE_UUID \
 
 Requires `profiles:write`.
 
-Set `enabled` to publish or unpublish the public page. Design fields (`buttons_color`, `buttons_text_color`, `text_color`, `buttons_styles`, `hide_logo`, `google_analytics`, and `url_display: subdomain`) require a paid plan and return an error on lower plans.
+Set `enabled` to publish or unpublish the public page. Design fields (`buttons_color`, `buttons_text_color`, `text_color`, `buttons_styles`, `hide_logo`, `google_analytics`, and `url_display: subdomain`) require a Pro or Business plan and return `403` on other plans.
